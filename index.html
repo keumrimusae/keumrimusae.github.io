@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>금리무새 황팀장 · 맞춤 대출금리 상담 요청서</title>
+<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 <style>
   :root {
     --blue-1: #1692FF;
@@ -593,13 +594,19 @@ function step3() {
     <div class="step-title">step3. 담보 물건 주소와 아파트를 선택해 주세요.</div>
     <div class="f-group">
       <div>
-        <div class="f-label">주소 검색 (시/군/구 + 동·읍·면 + 단지명)</div>
+        <div class="f-label">주소 검색 (도로명 신주소 · 동이름 · 단지명 모두 가능)</div>
         <div class="search-row">
-          <input id="inAddrSearch" placeholder="예: 고양시 덕양구 신원동 또는 평택시 안중읍 동신행복">
+          <input id="inAddrSearch" placeholder="예: 권율대로 831 또는 평택시 안중읍 동신행복">
           <button class="sub-btn" id="btnAddrSearch" type="button">검색</button>
         </div>
       </div>
-      <button class="kb-toggle" id="btnToggleRegion" type="button">▸ 시/도 · 구 · 동 직접 고르기</button>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="kb-toggle" id="btnPostcode" type="button">🔍 도로명(신주소) 창 열기</button>
+        <button class="kb-toggle" id="btnToggleRegion" type="button">▸ 시/도 · 구 · 동 직접 고르기</button>
+      </div>
+      <div id="postcodeWrap" style="display:none;border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative;">
+        <div id="postcodeEmbed" style="width:100%;height:340px;"></div>
+      </div>
       <div class="f-row-3" id="regionBox" style="display:none;">
         <select id="selSido"><option value="">시/도</option>${KB_SIDO_LIST.map(s => `<option value="${s}">${s}</option>`).join("")}</select>
         <select id="selSigungu"><option value="">시/군/구</option></select>
@@ -734,11 +741,61 @@ function step3() {
     scrollBottom();
   }
 
+  const postcodeWrap = el.querySelector("#postcodeWrap");
+  const postcodeEmbed = el.querySelector("#postcodeEmbed");
+
+  function openPostcode(query = "") {
+    if (!window.daum || !window.daum.Postcode) {
+      toast("주소 검색 스크립트를 불러오는 중입니다. 잠시 후 다시 눌러 주세요.");
+      return;
+    }
+    postcodeWrap.style.display = "block";
+    postcodeEmbed.innerHTML = "";
+    new daum.Postcode({
+      oncomplete: async (data) => {
+        postcodeWrap.style.display = "none";
+        const sidoMap = {
+          "서울": "서울특별시", "경기": "경기도", "인천": "인천광역시", "부산": "부산광역시",
+          "대구": "대구광역시", "대전": "대전광역시", "광주": "광주광역시", "울산": "울산광역시",
+          "세종특별자치시": "세종특별자치시", "강원특별자치도": "강원특별자치도", "강원": "강원특별자치도",
+          "충북": "충청북도", "충남": "충청남도", "전북특별자치도": "전북특별자치도", "전북": "전북특별자치도",
+          "전남": "전라남도", "경북": "경상북도", "경남": "경상남도", "제주특별자치도": "제주특별자치도", "제주": "제주특별자치도"
+        };
+        selSido = sidoMap[data.sido] || data.sido || "";
+        selSigungu = data.sigungu || "";
+        const dongName = data.bname || data.bname1 || "";
+        const bcode = data.bcode || "";
+        el.querySelector("#inAddrSearch").value = data.roadAddress || data.jibunAddress || "";
+        if (!bcode) {
+          toast("법정동코드를 찾지 못했습니다. 직접 선택을 이용해 주세요.");
+          return;
+        }
+        await loadComplexes({ code: bcode, name: dongName });
+        const bname = (data.buildingName || "").replace(/아파트|단지/g, "").trim();
+        if (bname && allComplexes.length) {
+          const cleanB = bname.replace(/[^가-힣a-zA-Z0-9]/g, "");
+          const hit = allComplexes.find(c => {
+            const cc = c.name.replace(/[^가-힣a-zA-Z0-9]/g, "");
+            return cc.includes(cleanB) || cleanB.includes(cc.slice(0, Math.min(cc.length, 4)));
+          });
+          if (hit) {
+            compFilter.value = hit.name.slice(0, 4);
+            renderComplexes(compFilter.value);
+          }
+        }
+      },
+      width: "100%",
+      height: "340px"
+    }).embed(postcodeEmbed, { q: query || undefined });
+    scrollBottom();
+  }
+
   async function searchByAddress() {
     const raw = el.querySelector("#inAddrSearch").value.trim();
     if (!raw) { toast("주소를 입력해 주세요"); return; }
+    postcodeWrap.style.display = "none";
     resultBox.style.display = "flex";
-    statusEl.textContent = "KB부동산에서 주소와 단지를 찾는 중...";
+    statusEl.textContent = "주소를 찾는 중...";
     compListEl.innerHTML = ""; typeLabel.style.display = "none"; typeListEl.innerHTML = ""; pricePill.style.display = "none";
     compFilter.style.display = "none";
 
@@ -761,8 +818,8 @@ function step3() {
     }
 
     if (!mSigungu) {
-      statusEl.textContent = "시/군/구를 찾지 못했어요. 아래 '시/도 · 구 · 동 직접 고르기'로 선택해 주세요.";
-      el.querySelector("#regionBox").style.display = "grid";
+      resultBox.style.display = "none";
+      openPostcode(raw);
       return;
     }
 
@@ -771,17 +828,11 @@ function step3() {
       const dList = await kbDong(mSido, mSigungu);
       const mDong = dList.find(d => raw.includes(d.name));
       if (!mDong) {
-        statusEl.textContent = `${mSido} ${mSigungu}까지는 찾았어요! 동/읍/면을 아래에서 골라 주세요.`;
-        el.querySelector("#regionBox").style.display = "grid";
-        sSido.value = mSido;
-        const sgList = await kbSigungu(mSido);
-        sSigungu.innerHTML = `<option value="">시/군/구</option>` + sgList.map(x => `<option value="${x.name}">${x.name}</option>`).join("");
-        sSigungu.value = mSigungu;
-        sDong.innerHTML = `<option value="">읍/면/동</option>` + dList.map(x => `<option value="${x.code}">${x.name}</option>`).join("");
+        resultBox.style.display = "none";
+        openPostcode(raw);
         return;
       }
       await loadComplexes(mDong);
-      // 단지명 자동 하이라이트/필터
       const cleanRaw = raw.replace(/[^가-힣a-zA-Z0-9]/g, "");
       const guessed = allComplexes.find(c => cleanRaw.includes(c.name.replace(/[^가-힣a-zA-Z0-9]/g, "").slice(0, 4)));
       if (guessed) {
@@ -792,6 +843,10 @@ function step3() {
       statusEl.textContent = "주소 조회 중 오류가 발생했습니다.";
     }
   }
+
+  el.querySelector("#btnPostcode").onclick = () => {
+    openPostcode(el.querySelector("#inAddrSearch").value.trim());
+  };
 
   el.querySelector("#btnAddrSearch").onclick = searchByAddress;
   el.querySelector("#inAddrSearch").onkeydown = (e) => { if (e.key === "Enter") searchByAddress(); };
