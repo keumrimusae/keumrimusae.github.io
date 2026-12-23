@@ -389,6 +389,7 @@
 
 <script>
 const KAKAO_OPENCHAT = "https://open.kakao.com/o/s5ZUHRZi";
+const LEADS_API = "https://script.google.com/macros/s/AKfycbzSmMn5q42VfJVuvg_taodoDwEmfb8i1NdGgJ9UxYpC-DrKVwz165ljdD8eOworymkd/exec";
 const state = {
   purpose: "",
   housing: "",
@@ -779,8 +780,7 @@ function step3() {
             return cc.includes(cleanB) || cleanB.includes(cc.slice(0, Math.min(cc.length, 4)));
           });
           if (hit) {
-            compFilter.value = hit.name.slice(0, 4);
-            renderComplexes(compFilter.value);
+            await selectComplex(hit);
           }
         }
       },
@@ -1037,11 +1037,19 @@ function step7() {
     <div class="f-group">
       <div class="chips" id="s7Chips">
         <button class="chip" type="button" data-v="전자계약">전자계약</button>
-        <button class="chip" type="button" data-v="신혼부부">신혼부부</button>
+        <button class="chip" type="button" data-v="미성년 자녀 3명">미성년 자녀 3명</button>
+        <button class="chip" type="button" data-v="국가유공자">국가유공자</button>
+        <button class="chip" type="button" data-v="모범납세자 표창">모범납세자 표창</button>
+        <button class="chip" type="button" data-v="장애인등록증">장애인등록증</button>
+        <button class="chip" type="button" data-v="중소기업재직" id="chipSme">중소기업재직</button>
         <button class="chip" type="button" data-v="만 34세 이하">만 34세 이하</button>
       </div>
+      <div class="f-row" id="smeBox" style="display:none;">
+        <div><div class="f-label">중소기업 기업명</div><input id="inSmeCorp" placeholder="예: (주)OOO"></div>
+        <div><div class="f-label">근속기간</div><input id="inSmeTenure" placeholder="예: 5년 3개월"></div>
+      </div>
       <div class="f-row">
-        <div><div class="f-label">차주 성함</div><input id="inName" placeholder="예: 김대홍"></div>
+        <div><div class="f-label">대출자 성함</div><input id="inName" placeholder="예: 김대홍"></div>
         <div><div class="f-label">신청인 (다를 경우)</div><input id="inApp" placeholder="예: 하선애"></div>
       </div>
       <div><div class="f-label">연락처</div><input id="inPhone" type="tel" placeholder="010-0000-0000"></div>
@@ -1049,16 +1057,30 @@ function step7() {
       <button class="next-btn" id="btnFinish" type="button">요청서 완성하기 ↗</button>
     </div>
   `);
-  el.querySelectorAll("#s7Chips .chip").forEach(c => c.onclick = () => c.classList.toggle("on"));
+  const smeBox = el.querySelector("#smeBox");
+  el.querySelectorAll("#s7Chips .chip").forEach(c => c.onclick = () => {
+    c.classList.toggle("on");
+    if (c.dataset.v === "중소기업재직") {
+      smeBox.style.display = c.classList.contains("on") ? "grid" : "none";
+      scrollBottom();
+    }
+  });
   el.querySelector("#btnFinish").onclick = () => {
     const name = el.querySelector("#inName").value.trim();
     const phone = el.querySelector("#inPhone").value.trim();
-    if (!name || !phone) { toast("성함과 연락처를 입력해 주세요"); return; }
+    if (!name || !phone) { toast("대출자 성함과 연락처를 입력해 주세요"); return; }
     state.name = name;
     state.applicant = el.querySelector("#inApp").value.trim();
     state.phone = phone;
     state.extraNote = el.querySelector("#inExtra").value.trim();
-    state.notes = [...el.querySelectorAll("#s7Chips .chip.on")].map(x => x.dataset.v);
+    const smeCorp = el.querySelector("#inSmeCorp").value.trim();
+    const smeTenure = el.querySelector("#inSmeTenure").value.trim();
+    state.notes = [...el.querySelectorAll("#s7Chips .chip.on")].map(x => {
+      if (x.dataset.v === "중소기업재직" && (smeCorp || smeTenure)) {
+        return `중소기업재직 (${[smeCorp, smeTenure].filter(Boolean).join(" · ")})`;
+      }
+      return x.dataset.v;
+    });
     el.querySelector("#btnFinish").disabled = true;
     addUser(`${name} (${phone})`);
     showFinal();
@@ -1094,9 +1116,25 @@ function buildFormattedText() {
 
 function showFinal() {
   const txt = buildFormattedText();
+  fetch(LEADS_API, {
+    method: "POST",
+    mode: "no-cors",
+    body: JSON.stringify({
+      applicant: state.applicant ? `${state.name} (${state.applicant})` : state.name,
+      phone: state.phone,
+      purpose: state.purpose,
+      addr: state.addr,
+      kb: state.kb,
+      buy: state.buy,
+      req: state.req,
+      summary: txt
+    })
+  }).catch(() => {});
+
   const el = addBot(`
     <div class="step-title">상담 요청서가 완성되었습니다!</div>
-    <div style="font-size:13px;color:var(--sub);">아래 버튼을 눌러 복사하신 뒤, 카카오톡 오픈채팅방에 그대로 붙여넣어 보내주시면 빠르게 비교해 드릴게요.</div>
+    <div class="kb-pill" style="margin-bottom:8px;">✅ 금리무새 황팀장에게 상담 요청이 자동 접수되었습니다!</div>
+    <div style="font-size:13px;color:var(--sub);">빠른 1:1 상담을 원하시면 아래 카카오톡 버튼을 눌러 오픈채팅으로도 바로 연결해 주세요.</div>
     <div class="result-box" id="finalText"></div>
     <button class="next-btn" id="btnCopyFinal" type="button">요청서 복사하기</button>
     <a class="kakao-btn" href="${KAKAO_OPENCHAT}" rel="noopener">카카오톡 1:1 오픈채팅으로 보내기</a>
