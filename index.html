@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>금리무새 황팀장 · 맞춤 대출금리 상담 요청서</title>
+<style>
+  :root {
+    --blue-1: #1692FF;
+    --blue-2: #005CE6;
+    --bg: #F3F5F8;
+    --card: #FFFFFF;
+    --text: #111827;
+    --sub: #6B7280;
+    --line: #E5E7EB;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    word-break: keep-all;
+  }
+  .shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  @media (min-width: 860px) {
+    .shell {
+      flex-direction: row;
+      height: 100vh;
+      overflow: hidden;
+    }
+  }
+
+  /* Left / Top Brand Banner */
+  .brand {
+    background: linear-gradient(155deg, var(--blue-1) 0%, var(--blue-2) 100%);
+    color: #fff;
+    padding: 20px 20px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .brand::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    right: -70px;
+    bottom: -110px;
+    pointer-events: none;
+  }
+  @media (min-width: 860px) {
+    .brand {
+      width: 340px;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 40px 32px;
+    }
+    .brand::after {
+      width: 360px;
+      height: 360px;
+      right: -120px;
+      bottom: -80px;
+    }
+  }
+  .brand-top { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand-title { font-size: 20px; font-weight: 700; line-height: 1.35; margin-top: 4px; }
+  @media (min-width: 860px) {
+    .brand-title { font-size: 28px; margin-top: 0; }
+  }
+  .reset-btn {
+    appearance: none;
+    border: 0;
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+  }
+  .reset-btn:hover { background: rgba(255,255,255,0.28); }
+
+  /* Chat Area */
+  .chat-wrap {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 14px calc(40px + env(safe-area-inset-bottom));
+  }
+  .chat {
+    max-width: 620px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .bot-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    animation: fadeUp .22s ease-out;
+  }
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1692FF, #005CE6);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .bot-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 10px rgba(17, 24, 39, 0.05);
+    max-width: 480px;
+    width: 100%;
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+  .step-title {
+    color: var(--blue-2);
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+
+  .user-row {
+    display: flex;
+    justify-content: flex-end;
+    animation: fadeUp .18s ease-out;
+  }
+  .user-bubble {
+    background: #0F6FFF;
+    color: #fff;
+    border-radius: 14px 14px 4px 14px;
+    padding: 11px 16px;
+    font-size: 14.5px;
+    font-weight: 600;
+    max-width: 82%;
+    white-space: pre-line;
+    line-height: 1.5;
+    box-shadow: 0 2px 8px rgba(15, 111, 255, 0.22);
+  }
+
+  /* Options */
+  .opt-list { display: flex; flex-direction: column; gap: 8px; }
+  .opt-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 11px 14px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .15s, background .15s;
+  }
+  .opt-btn:hover { border-color: var(--blue-1); background: #F5F9FF; }
+  .opt-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #D1D5DB;
+    flex-shrink: 0;
+  }
+  .opt-btn.selected .opt-dot {
+    border-color: var(--blue-2);
+    border-width: 5px;
+  }
+
+  /* Form inside card */
+  .f-group { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .f-label { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 3px; }
+  input, select {
+    width: 100%;
+    height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    background: #FAFAFB;
+  }
+  input:focus, select:focus { border-color: var(--blue-1); background: #fff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .chip {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .chip.on { background: var(--blue-2); color: #fff; border-color: var(--blue-2); }
+  .next-btn {
+    appearance: none;
+    border: 0;
+    background: var(--blue-2);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    height: 44px;
+    border-radius: 10px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 6px;
+  }
+  .next-btn:hover { background: #004EC4; }
+
+  /* Final Output */
+  .result-box {
+    background: #F8FAFC;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin: 10px 0;
+  }
+  .kakao-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    background: #FEE500;
+    color: #191919;
+    font-weight: 800;
+    font-size: 14.5px;
+    height: 46px;
+    border-radius: 10px;
+    margin-top: 8px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #111827;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+    z-index: 99;
+  }
+  .toast.show { opacity: 1; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="brand">
+    <div>
+      <div class="brand-top">금리무새 황팀장</div>
+      <div class="brand-title">대출금리비교<br>맞춤 상담 요청서</div>
+    </div>
+    <button class="reset-btn" id="btnRestart" type="button">↻ 다시 입력하기</button>
+  </aside>
+
+  <main class="chat-wrap" id="chatWrap">
+    <div class="chat" id="chat"></div>
+  </main>
+</div>
+<div class="toast" id="toast">복사되었습니다</div>
+
+<script>
+const KAKAO_OPENCHAT = "https://open.kakao.com/o/s5ZUHRZi";
+const state = {
+  purpose: "",
+  housing: "",
+  addr: "",
+  area: "",
+  owner: "단독명의",
+  kb: "",
+  buy: "",
+  req: "",
+  balanceDate: "",
+  p1Role: "남편",
+  p1Job: "직장인",
+  p1Inc: "",
+  p1Debt: "부채 X",
+  p1K: "",
+  p1N: "",
+  hasSpouse: false,
+  p2Role: "아내",
+  p2Job: "직장인",
+  p2Inc: "",
+  p2Debt: "부채 X",
+  p2K: "",
+  p2N: "",
+  notes: [],
+  extraNote: "",
+  name: "",
+  applicant: "",
+  phone: ""
+};
+
+const chat = document.getElementById("chat");
+const chatWrap = document.getElementById("chatWrap");
+function scrollBottom() {
+  setTimeout(() => {
+    chatWrap.scrollTo({ top: chatWrap.scrollHeight, behavior: "smooth" });
+    window.scrollTo({ top: document.documentElement.scrollHeight || document.body.scrollHeight, behavior: "smooth" });
+  }, 60);
+}
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+function addBot(html) {
+  const row = document.createElement("div");
+  row.className = "bot-row";
+  row.innerHTML = `<div class="avatar">황</div><div class="bot-card">${html}</div>`;
+  chat.appendChild(row);
+  scrollBottom();
+  return row;
+}
+function addUser(text) {
+  const row = document.createElement("div");
+  row.className = "user-row";
+  row.innerHTML = `<div class="user-bubble"></div>`;
+  row.querySelector(".user-bubble").textContent = text;
+  chat.appendChild(row);
+  scrollBottom();
+}
+
+function startFlow() {
+  chat.innerHTML = "";
+  Object.assign(state, {
+    purpose:"", housing:"", addr:"", area:"", owner:"단독명의",
+    kb:"", buy:"", req:"", balanceDate:"",
+    p1Role:"남편", p1Job:"직장인", p1Inc:"", p1Debt:"부채 X", p1K:"", p1N:"",
+    hasSpouse:false, p2Role:"아내", p2Job:"직장인", p2Inc:"", p2Debt:"부채 X", p2K:"", p2N:"",
+    notes:[], extraNote:"", name:"", applicant:"", phone:""
+  });
+
+  addBot(`안녕하세요.<br>나에게 딱 맞는 은행별 대출최저금리를 찾아주는 <strong>금리무새 황팀장</strong>입니다.<br><br>간단히 입력해 주시면 1차 한도·금리 비교 후 바로 안내드릴게요.`);
+  step1();
+}
+
+function step1() {
+  const opts = ["주택담보대출 (매매잔금)", "주택담보대출 (갈아타기·대환)", "전세퇴거자금 · 생활안정", "전세자금대출", "사업자 · 후순위대출"];
+  const el = addBot(`<div class="step-title">step1. 어떤 대출 상담이 필요하신가요?</div><div class="opt-list">${opts.map(o => `<button class="opt-btn" type="button"><span class="opt-dot"></span><span>${o}</span></button>`).join("")}</div>`);
+  el.querySelectorAll(".opt-btn").forEach((b, i) => b.onclick = () => {
+    b.classList.add("selected");
+    el.querySelectorAll(".opt-btn").forEach(x => x.disabled = true);
+    state.purpose = opts[i];
+    addUser(opts[i]);
+    step2();
+  });
+}
+
+function step2() {
+  const opts = ["무주택자 (생애최초)", "무주택자 (일반)", "1주택 (기존집 처분 예정)", "1주택 보유", "다주택"];
+  const el = addBot(`<div class="step-title">step2. 현재 주택 보유 현황을 선택해 주세요.</div><div class="opt-list">${opts.map(o => `<button class="opt-btn" type="button"><span class="opt-dot"></span><span>${o}</span></button>`).join("")}</div>`);
+  el.querySelectorAll(".opt-btn").forEach((b, i) => b.onclick = () => {
+    b.classList.add("selected");
+    el.querySelectorAll(".opt-btn").forEach(x => x.disabled = true);
+    state.housing = opts[i];
+    addUser(opts[i]);
+    step3();
+  });
+}
+
+function step3() {
+  const el = addBot(`
+    <div class="step-title">step3. 담보 물건 정보를 알려주세요.</div>
+    <div class="f-group">
+      <div><div class="f-label">주소 (단지명 · 동/층 포함)</div><input id="inAddr" placeholder="예: 평택시 안중읍 ... 동신행복마을 103동 14층"></div>
+      <div class="f-row">
+        <div><div class="f-label">공급/전용 면적</div><input id="inArea" placeholder="예: 111m²/84.96m²"></div>
+        <div><div class="f-label">명의 구분</div><select id="inOwner"><option value="단독명의">단독명의</option><option value="공동명의">공동명의</option></select></div>
+      </div>
+      <button class="next-btn" id="btnS3" type="button">다음으로</button>
+    </div>
+  `);
+  el.querySelector("#btnS3").onclick = () => {
+    const addr = el.querySelector("#inAddr").value.trim();
+    const area = el.querySelector("#inArea").value.trim();
+    const owner = el.querySelector("#inOwner").value;
+    if (!addr) { toast("주소를 입력해 주세요"); return; }
+    state.addr = addr; state.area = area; state.owner = owner;
+    el.querySelector("#btnS3").disabled = true;
+    addUser(`${addr}${area ? "\n" + area : ""} · ${owner}`);
+    step4();
+  };
+}
+
+function step4() {
+  const el = addBot(`
+    <div class="step-title">step4. 시세와 희망 대출금액, 잔금일을 입력해 주세요.</div>
+    <div class="f-group">
+      <div class="f-row">
+        <div><div class="f-label">KB시세 (만원, 모르면 비움)</div><input id="inKb" type="number" inputmode="numeric" placeholder="예: 17000"></div>
+        <div><div class="f-label">매매가 (만원, 해당 시)</div><input id="inBuy" type="number" inputmode="numeric" placeholder="예: 16900"></div>
+      </div>
+      <div class="f-row">
+        <div><div class="f-label">필요 대출금액 (만원)</div><input id="inReq" type="number" inputmode="numeric" placeholder="예: 11900"></div>
+        <div><div class="f-label">잔금(실행) 예정일</div><input id="inBal" placeholder="예: 2월 예정"></div>
+      </div>
+      <button class="next-btn" id="btnS4" type="button">다음으로</button>
+    </div>
+  `);
+  el.querySelector("#btnS4").onclick = () => {
+    const req = el.querySelector("#inReq").value.trim();
+    if (!req) { toast("필요 대출금액을 입력해 주세요"); return; }
+    state.kb = el.querySelector("#inKb").value.trim();
+    state.buy = el.querySelector("#inBuy").value.trim();
+    state.req = req;
+    state.balanceDate = el.querySelector("#inBal").value.trim() || "미정";
+    el.querySelector("#btnS4").disabled = true;
+    addUser(`${state.kb ? "KB " + state.kb + " / " : ""}${state.buy ? "매매 " + state.buy + " / " : ""}요청 ${state.req}만 · ${state.balanceDate}`);
+    step5();
+  };
+}
+
+function step5() {
+  const el = addBot(`
+    <div class="step-title">step5. 차주(본인) 소득과 부채 · 신용점수를 알려주세요.</div>
+    <div class="f-group">
+      <div class="f-row">
+        <div><div class="f-label">구분</div><select id="p1Role"><option value="남편">남편</option><option value="아내">아내</option><option value="본인">본인</option></select></div>
+        <div><div class="f-label">소득 형태</div><select id="p1Job"><option value="직장인">직장인</option><option value="사업자">사업자</option><option value="일용직">일용직</option><option value="프리랜서">프리랜서</option><option value="연금">연금</option><option value="무소득">무소득</option></select></div>
+      </div>
+      <div class="f-row">
+        <div><div class="f-label">연소득 (만원)</div><input id="p1Inc" type="number" inputmode="numeric" placeholder="예: 2052"></div>
+        <div><div class="f-label">기존 부채</div><input id="p1Debt" value="부채 X" placeholder="예: 부채 X 또는 신한 2000"></div>
+      </div>
+      <div class="f-row">
+        <div><div class="f-label">KCB 점수 (선택)</div><input id="p1K" type="number" inputmode="numeric" placeholder="예: 645"></div>
+        <div><div class="f-label">NICE 점수 (선택)</div><input id="p1N" type="number" inputmode="numeric" placeholder="예: 833"></div>
+      </div>
+      <button class="next-btn" id="btnS5" type="button">다음으로</button>
+    </div>
+  `);
+  el.querySelector("#btnS5").onclick = () => {
+    state.p1Role = el.querySelector("#p1Role").value;
+    state.p1Job = el.querySelector("#p1Job").value;
+    state.p1Inc = el.querySelector("#p1Inc").value.trim();
+    state.p1Debt = el.querySelector("#p1Debt").value.trim() || "부채 X";
+    state.p1K = el.querySelector("#p1K").value.trim();
+    state.p1N = el.querySelector("#p1N").value.trim();
+    el.querySelector("#btnS5").disabled = true;
+    addUser(`${state.p1Role} ${state.p1Job} ${state.p1Inc || "0"}만, ${state.p1Debt}`);
+    step6();
+  };
+}
+
+function step6() {
+  const el = addBot(`
+    <div class="step-title">step6. 배우자 소득도 함께 합산하시나요?</div>
+    <div class="opt-list">
+      <button class="opt-btn" type="button" id="spNo"><span class="opt-dot"></span><span>아니요, 본인 단독으로 진행할게요</span></button>
+      <button class="opt-btn" type="button" id="spYes"><span class="opt-dot"></span><span>네, 배우자 소득도 합산할게요</span></button>
+    </div>
+  `);
+  el.querySelector("#spNo").onclick = () => {
+    el.querySelector("#spNo").classList.add("selected");
+    el.querySelectorAll(".opt-btn").forEach(x => x.disabled = true);
+    state.hasSpouse = false;
+    addUser("본인 단독 진행");
+    step7();
+  };
+  el.querySelector("#spYes").onclick = () => {
+    el.querySelector("#spYes").classList.add("selected");
+    el.querySelectorAll(".opt-btn").forEach(x => x.disabled = true);
+    state.hasSpouse = true;
+    addUser("배우자 소득 합산");
+    step6Detail();
+  };
+}
+
+function step6Detail() {
+  const defaultRole = state.p1Role === "아내" ? "남편" : "아내";
+  const el = addBot(`
+    <div class="step-title">배우자 소득과 부채 · 신용점수를 입력해 주세요.</div>
+    <div class="f-group">
+      <div class="f-row">
+        <div><div class="f-label">구분</div><select id="p2Role"><option value="아내" ${defaultRole==="아내"?"selected":""}>아내</option><option value="남편" ${defaultRole==="남편"?"selected":""}>남편</option></select></div>
+        <div><div class="f-label">소득 형태</div><select id="p2Job"><option value="직장인">직장인</option><option value="사업자">사업자</option><option value="일용직">일용직</option><option value="프리랜서">프리랜서</option><option value="연금">연금</option><option value="무소득">무소득</option></select></div>
+      </div>
+      <div class="f-row">
+        <div><div class="f-label">연소득 (만원)</div><input id="p2Inc" type="number" inputmode="numeric" placeholder="예: 1944"></div>
+        <div><div class="f-label">기존 부채</div><input id="p2Debt" value="부채 X"></div>
+      </div>
+      <div class="f-row">
+        <div><div class="f-label">KCB 점수 (선택)</div><input id="p2K" type="number" inputmode="numeric" placeholder="예: 630"></div>
+        <div><div class="f-label">NICE 점수 (선택)</div><input id="p2N" type="number" inputmode="numeric" placeholder="예: 808"></div>
+      </div>
+      <button class="next-btn" id="btnS6d" type="button">다음으로</button>
+    </div>
+  `);
+  el.querySelector("#btnS6d").onclick = () => {
+    state.p2Role = el.querySelector("#p2Role").value;
+    state.p2Job = el.querySelector("#p2Job").value;
+    state.p2Inc = el.querySelector("#p2Inc").value.trim();
+    state.p2Debt = el.querySelector("#p2Debt").value.trim() || "부채 X";
+    state.p2K = el.querySelector("#p2K").value.trim();
+    state.p2N = el.querySelector("#p2N").value.trim();
+    el.querySelector("#btnS6d").disabled = true;
+    addUser(`${state.p2Role} ${state.p2Job} ${state.p2Inc || "0"}만, ${state.p2Debt}`);
+    step7();
+  };
+}
+
+function step7() {
+  const el = addBot(`
+    <div class="step-title">step7. 마지막으로 특이사항과 연락처를 남겨주세요.</div>
+    <div class="f-group">
+      <div class="chips" id="s7Chips">
+        <button class="chip" type="button" data-v="전자계약">전자계약</button>
+        <button class="chip" type="button" data-v="신혼부부">신혼부부</button>
+        <button class="chip" type="button" data-v="만 34세 이하">만 34세 이하</button>
+      </div>
+      <div class="f-row">
+        <div><div class="f-label">차주 성함</div><input id="inName" placeholder="예: 김대홍"></div>
+        <div><div class="f-label">신청인 (다를 경우)</div><input id="inApp" placeholder="예: 하선애"></div>
+      </div>
+      <div><div class="f-label">연락처</div><input id="inPhone" type="tel" placeholder="010-0000-0000"></div>
+      <div><div class="f-label">기타 메모 (선택)</div><input id="inExtra" placeholder="예: 전세대출 1억 잔금일 상환 예정"></div>
+      <button class="next-btn" id="btnFinish" type="button">요청서 완성하기 ↗</button>
+    </div>
+  `);
+  el.querySelectorAll("#s7Chips .chip").forEach(c => c.onclick = () => c.classList.toggle("on"));
+  el.querySelector("#btnFinish").onclick = () => {
+    const name = el.querySelector("#inName").value.trim();
+    const phone = el.querySelector("#inPhone").value.trim();
+    if (!name || !phone) { toast("성함과 연락처를 입력해 주세요"); return; }
+    state.name = name;
+    state.applicant = el.querySelector("#inApp").value.trim();
+    state.phone = phone;
+    state.extraNote = el.querySelector("#inExtra").value.trim();
+    state.notes = [...el.querySelectorAll("#s7Chips .chip.on")].map(x => x.dataset.v);
+    el.querySelector("#btnFinish").disabled = true;
+    addUser(`${name} (${phone})`);
+    showFinal();
+  };
+}
+
+function buildFormattedText() {
+  const headInfo = [state.applicant ? `신청인 ${state.applicant}` : "", state.phone].filter(Boolean).join(" ");
+  const line1 = headInfo ? `${state.name} (${headInfo})` : state.name;
+  const line2 = `${state.housing.replace(/\s*\(.*?\)/, "")} ${state.purpose.replace(/주택담보대출\s*/, "")}${state.housing.includes("생애최초") ? "(생초)" : ""}`.trim();
+
+  const p1 = [`${state.p1Role} ${state.p1Job} ${state.p1Inc || "0"}`.trim(), state.p1Debt, state.p1K ? `K ${state.p1K}` : "", state.p1N ? `N ${state.p1N}` : ""].filter(Boolean).join(", ");
+  const p2 = state.hasSpouse
+    ? [`${state.p2Role} ${state.p2Job} ${state.p2Inc || "0"}`.trim(), state.p2Debt, state.p2K ? `K ${state.p2K}` : "", state.p2N ? `N ${state.p2N}` : ""].filter(Boolean).join(", ")
+    : "";
+
+  const noteLines = [...state.notes.map(n => `* ${n}`), ...(state.extraNote ? [`* ${state.extraNote}`] : [])];
+
+  const blocks = [
+    [line1, line2].filter(Boolean).join("\n"),
+    [state.addr, state.area, `${state.name} ${state.owner}`].filter(Boolean).join("\n"),
+    [
+      state.kb ? `KB ${state.kb}` : "KB 확인필요",
+      state.buy ? `매매가 ${state.buy}` : "",
+      `요청 ${state.req}`,
+      `잔금 ${state.balanceDate}`
+    ].filter(Boolean).join("\n"),
+    [p1, p2].filter(Boolean).join("\n")
+  ];
+  if (noteLines.length) blocks.push(noteLines.join("\n"));
+  return blocks.join("\n\n") + "\n\n====";
+}
+
+function showFinal() {
+  const txt = buildFormattedText();
+  const el = addBot(`
+    <div class="step-title">상담 요청서가 완성되었습니다!</div>
+    <div style="font-size:13px;color:var(--sub);">아래 버튼을 눌러 복사하신 뒤, 카카오톡 오픈채팅방에 그대로 붙여넣어 보내주시면 빠르게 비교해 드릴게요.</div>
+    <div class="result-box" id="finalText"></div>
+    <button class="next-btn" id="btnCopyFinal" type="button">요청서 복사하기</button>
+    <a class="kakao-btn" href="${KAKAO_OPENCHAT}" rel="noopener">카카오톡 1:1 오픈채팅으로 보내기</a>
+  `);
+  el.querySelector("#finalText").textContent = txt;
+  el.querySelector("#btnCopyFinal").onclick = () => {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => toast("복사되었습니다! 오픈채팅에 붙여넣으세요"));
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+      toast("복사되었습니다! 오픈채팅에 붙여넣으세요");
+    }
+  };
+}
+
+document.getElementById("btnRestart").onclick = startFlow;
+startFlow();
+</script>
+</body>
+</html>
