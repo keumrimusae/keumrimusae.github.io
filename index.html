@@ -958,30 +958,111 @@ function step4() {
   };
 }
 
+function initDebtWidget(container, defaultVal) {
+  const chips = container.querySelector(".debt-chips");
+  const listEl = container.querySelector(".debt-rows");
+  const addBtn = container.querySelector(".debt-add-btn");
+  let isNone = true;
+
+  function addRow(kind, amt) {
+    const row = document.createElement("div");
+    row.className = "f-row";
+    row.style.marginTop = "6px";
+    row.style.gridTemplateColumns = "1fr 1fr auto";
+    row.innerHTML = `
+      <select class="d-kind">
+        <option value="신용대출" ${kind==="신용대출"?"selected":""}>신용대출</option>
+        <option value="마이너스통장" ${kind==="마이너스통장"?"selected":""}>마이너스통장</option>
+        <option value="전세대출" ${kind==="전세대출"?"selected":""}>전세대출</option>
+        <option value="주택담보대출" ${kind==="주택담보대출"?"selected":""}>주택담보대출</option>
+        <option value="기타" ${kind==="기타"?"selected":""}>기타</option>
+      </select>
+      <input class="d-amt" type="number" inputmode="numeric" placeholder="잔액 (만원)" value="${amt || ""}">
+      <button type="button" class="chip d-del" style="padding:0 10px;">×</button>
+    `;
+    row.querySelector(".d-del").onclick = () => {
+      row.remove();
+      if (!listEl.children.length) setNoneMode(true);
+    };
+    listEl.appendChild(row);
+  }
+
+  function setNoneMode(none) {
+    isNone = none;
+    chips.querySelectorAll(".chip").forEach(c => {
+      if (c.dataset.v === "없음") c.classList.toggle("active", none);
+      else if (none) c.classList.remove("active");
+    });
+    listEl.style.display = none ? "none" : "block";
+    addBtn.style.display = none ? "none" : "inline-flex";
+    if (none) listEl.innerHTML = "";
+  }
+
+  chips.querySelectorAll(".chip").forEach(c => {
+    c.onclick = () => {
+      const v = c.dataset.v;
+      if (v === "없음") {
+        setNoneMode(true);
+      } else {
+        setNoneMode(false);
+        c.classList.add("active");
+        addRow(v, "");
+      }
+    };
+  });
+  addBtn.onclick = () => {
+    setNoneMode(false);
+    addRow("신용대출", "");
+  };
+  setNoneMode(true);
+
+  return () => {
+    if (isNone) return defaultVal || "부채 X";
+    const items = [];
+    listEl.querySelectorAll(".f-row").forEach(r => {
+      const k = r.querySelector(".d-kind").value;
+      const a = r.querySelector(".d-amt").value.trim();
+      items.push(a ? `${k} ${a}` : k);
+    });
+    return items.length ? items.join(" / ") : (defaultVal || "부채 X");
+  };
+}
+
 function step5() {
   const el = addBot(`
-    <div class="step-title">step5. 차주(본인) 소득과 부채 · 신용점수를 알려주세요.</div>
+    <div class="step-title">step5. 차주 소득과 부채 · 신용점수를 알려주세요.</div>
     <div class="f-group">
       <div class="f-row">
-        <div><div class="f-label">구분</div><select id="p1Role"><option value="남편">남편</option><option value="아내">아내</option><option value="본인">본인</option></select></div>
+        <div><div class="f-label">구분</div><select id="p1Role"><option value="남편">남편</option><option value="아내">아내</option></select></div>
         <div><div class="f-label">소득 형태</div><select id="p1Job"><option value="직장인">직장인</option><option value="사업자">사업자</option><option value="일용직">일용직</option><option value="프리랜서">프리랜서</option><option value="연금">연금</option><option value="무소득">무소득</option></select></div>
       </div>
-      <div class="f-row">
-        <div><div class="f-label">연소득 (만원)</div><input id="p1Inc" type="number" inputmode="numeric" placeholder="예: 2052"></div>
-        <div><div class="f-label">기존 부채</div><input id="p1Debt" value="부채 X" placeholder="예: 부채 X 또는 신한 2000"></div>
+      <div><div class="f-label">연소득 (만원)</div><input id="p1Inc" type="number" inputmode="numeric" placeholder="예: 5000"></div>
+      <div id="p1DebtBox">
+        <div class="f-label">기존 부채</div>
+        <div class="chips debt-chips">
+          <button class="chip active" type="button" data-v="없음">없음</button>
+          <button class="chip" type="button" data-v="신용대출">신용대출</button>
+          <button class="chip" type="button" data-v="마이너스통장">마이너스통장</button>
+          <button class="chip" type="button" data-v="전세대출">전세대출</button>
+          <button class="chip" type="button" data-v="주택담보대출">주택담보대출</button>
+          <button class="chip" type="button" data-v="기타">기타</button>
+        </div>
+        <div class="debt-rows"></div>
+        <button class="chip debt-add-btn" type="button" style="margin-top:6px;display:none;">+ 추가</button>
       </div>
       <div class="f-row">
-        <div><div class="f-label">KCB 점수 (선택)</div><input id="p1K" type="number" inputmode="numeric" placeholder="예: 645"></div>
-        <div><div class="f-label">NICE 점수 (선택)</div><input id="p1N" type="number" inputmode="numeric" placeholder="예: 833"></div>
+        <div><div class="f-label">KCB 점수</div><input id="p1K" type="number" inputmode="numeric" placeholder="예: 925"></div>
+        <div><div class="f-label">NICE 점수</div><input id="p1N" type="number" inputmode="numeric" placeholder="예: 930"></div>
       </div>
       <button class="next-btn" id="btnS5" type="button">다음으로</button>
     </div>
   `);
+  const readDebt1 = initDebtWidget(el.querySelector("#p1DebtBox"), "부채 X");
   el.querySelector("#btnS5").onclick = () => {
     state.p1Role = el.querySelector("#p1Role").value;
     state.p1Job = el.querySelector("#p1Job").value;
     state.p1Inc = el.querySelector("#p1Inc").value.trim();
-    state.p1Debt = el.querySelector("#p1Debt").value.trim() || "부채 X";
+    state.p1Debt = readDebt1();
     state.p1K = el.querySelector("#p1K").value.trim();
     state.p1N = el.querySelector("#p1N").value.trim();
     el.querySelector("#btnS5").disabled = true;
@@ -1023,22 +1104,33 @@ function step6Detail() {
         <div><div class="f-label">구분</div><select id="p2Role"><option value="아내" ${defaultRole==="아내"?"selected":""}>아내</option><option value="남편" ${defaultRole==="남편"?"selected":""}>남편</option></select></div>
         <div><div class="f-label">소득 형태</div><select id="p2Job"><option value="직장인">직장인</option><option value="사업자">사업자</option><option value="일용직">일용직</option><option value="프리랜서">프리랜서</option><option value="연금">연금</option><option value="무소득">무소득</option></select></div>
       </div>
-      <div class="f-row">
-        <div><div class="f-label">연소득 (만원)</div><input id="p2Inc" type="number" inputmode="numeric" placeholder="예: 1944"></div>
-        <div><div class="f-label">기존 부채</div><input id="p2Debt" value="부채 X"></div>
+      <div><div class="f-label">연소득 (만원)</div><input id="p2Inc" type="number" inputmode="numeric" placeholder="예: 3500"></div>
+      <div id="p2DebtBox">
+        <div class="f-label">기존 부채</div>
+        <div class="chips debt-chips">
+          <button class="chip active" type="button" data-v="없음">없음</button>
+          <button class="chip" type="button" data-v="신용대출">신용대출</button>
+          <button class="chip" type="button" data-v="마이너스통장">마이너스통장</button>
+          <button class="chip" type="button" data-v="전세대출">전세대출</button>
+          <button class="chip" type="button" data-v="주택담보대출">주택담보대출</button>
+          <button class="chip" type="button" data-v="기타">기타</button>
+        </div>
+        <div class="debt-rows"></div>
+        <button class="chip debt-add-btn" type="button" style="margin-top:6px;display:none;">+ 추가</button>
       </div>
       <div class="f-row">
-        <div><div class="f-label">KCB 점수 (선택)</div><input id="p2K" type="number" inputmode="numeric" placeholder="예: 630"></div>
-        <div><div class="f-label">NICE 점수 (선택)</div><input id="p2N" type="number" inputmode="numeric" placeholder="예: 808"></div>
+        <div><div class="f-label">KCB 점수</div><input id="p2K" type="number" inputmode="numeric" placeholder="예: 925"></div>
+        <div><div class="f-label">NICE 점수</div><input id="p2N" type="number" inputmode="numeric" placeholder="예: 930"></div>
       </div>
       <button class="next-btn" id="btnS6d" type="button">다음으로</button>
     </div>
   `);
+  const readDebt2 = initDebtWidget(el.querySelector("#p2DebtBox"), "부채 X");
   el.querySelector("#btnS6d").onclick = () => {
     state.p2Role = el.querySelector("#p2Role").value;
     state.p2Job = el.querySelector("#p2Job").value;
     state.p2Inc = el.querySelector("#p2Inc").value.trim();
-    state.p2Debt = el.querySelector("#p2Debt").value.trim() || "부채 X";
+    state.p2Debt = readDebt2();
     state.p2K = el.querySelector("#p2K").value.trim();
     state.p2N = el.querySelector("#p2N").value.trim();
     el.querySelector("#btnS6d").disabled = true;
@@ -1148,23 +1240,14 @@ function showFinal() {
   }).catch(() => {});
 
   const el = addBot(`
-    <div class="step-title">상담 요청서가 완성되었습니다!</div>
-    <div class="kb-pill" style="margin-bottom:8px;">✅ 금리무새 황팀장에게 상담 요청이 자동 접수되었습니다!</div>
-    <div style="font-size:13px;color:var(--sub);">빠른 1:1 상담을 원하시면 아래 카카오톡 버튼을 눌러 오픈채팅으로도 바로 연결해 주세요.</div>
+    <div class="step-title">상담 요청서가 접수되었습니다!</div>
+    <div class="kb-pill" style="margin-bottom:8px;">✅ 금리무새 황팀장에게 상담 요청이 자동 전송되었습니다!</div>
+    <div style="font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:4px;">카카오톡 1:1 상담 금리 안내받기</div>
+    <div style="font-size:12.5px;color:var(--sub);margin-bottom:8px;">아래 버튼을 눌러 성함만 말씀해 주시면 바로 금리 비교를 안내해 드려요.</div>
     <div class="result-box" id="finalText"></div>
-    <button class="next-btn" id="btnCopyFinal" type="button">요청서 복사하기</button>
-    <a class="kakao-btn" href="${KAKAO_OPENCHAT}" rel="noopener">카카오톡 1:1 오픈채팅으로 보내기</a>
+    <a class="kakao-btn" href="${KAKAO_OPENCHAT}" rel="noopener">1:1 카카오톡</a>
   `);
   el.querySelector("#finalText").textContent = txt;
-  el.querySelector("#btnCopyFinal").onclick = () => {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(() => toast("복사되었습니다! 오픈채팅에 붙여넣으세요"));
-    } else {
-      const ta = document.createElement("textarea");
-      ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
-      toast("복사되었습니다! 오픈채팅에 붙여넣으세요");
-    }
-  };
 }
 
 document.getElementById("btnRestart").onclick = startFlow;
