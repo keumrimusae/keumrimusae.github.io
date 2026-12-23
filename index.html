@@ -406,6 +406,7 @@ const state = {
   p1Debt: "부채 X",
   p1K: "",
   p1N: "",
+  p1Age: "",
   hasSpouse: false,
   p2Role: "아내",
   p2Job: "직장인",
@@ -413,6 +414,7 @@ const state = {
   p2Debt: "부채 X",
   p2K: "",
   p2N: "",
+  p2Age: "",
   notes: [],
   extraNote: "",
   name: "",
@@ -456,8 +458,8 @@ function startFlow() {
   Object.assign(state, {
     purpose:"", housing:"", addr:"", area:"", owner:"단독명의",
     kb:"", buy:"", req:"", balanceDate:"",
-    p1Role:"남편", p1Job:"직장인", p1Inc:"", p1Debt:"부채 X", p1K:"", p1N:"",
-    hasSpouse:false, p2Role:"아내", p2Job:"직장인", p2Inc:"", p2Debt:"부채 X", p2K:"", p2N:"",
+    p1Role:"남편", p1Job:"직장인", p1Inc:"", p1Debt:"부채 X", p1K:"", p1N:"", p1Age:"",
+    hasSpouse:false, p2Role:"아내", p2Job:"직장인", p2Inc:"", p2Debt:"부채 X", p2K:"", p2N:"", p2Age:"",
     notes:[], extraNote:"", name:"", applicant:"", phone:""
   });
 
@@ -1030,13 +1032,16 @@ function initDebtWidget(container, defaultVal) {
 
 function step5() {
   const el = addBot(`
-    <div class="step-title">step5. 차주 소득과 부채 · 신용점수를 알려주세요.</div>
+    <div class="step-title">step5. 대출자 소득과 부채 · 신용점수를 알려주세요.</div>
     <div class="f-group">
       <div class="f-row">
         <div><div class="f-label">구분</div><select id="p1Role"><option value="남편">남편</option><option value="아내">아내</option></select></div>
         <div><div class="f-label">소득 형태</div><select id="p1Job"><option value="직장인">직장인</option><option value="사업자">사업자</option><option value="일용직">일용직</option><option value="프리랜서">프리랜서</option><option value="연금">연금</option><option value="무소득">무소득</option></select></div>
       </div>
-      <div><div class="f-label">연소득 (만원)</div><input id="p1Inc" type="number" inputmode="numeric" placeholder="예: 5000"></div>
+      <div class="f-row">
+        <div><div class="f-label">연소득 (만원)</div><input id="p1Inc" type="number" inputmode="numeric" placeholder="예: 5000"></div>
+        <div><div class="f-label">만 나이</div><input id="p1Age" type="number" inputmode="numeric" placeholder="예: 33"></div>
+      </div>
       <div id="p1DebtBox">
         <div class="f-label">기존 부채</div>
         <div class="chips debt-chips">
@@ -1062,11 +1067,12 @@ function step5() {
     state.p1Role = el.querySelector("#p1Role").value;
     state.p1Job = el.querySelector("#p1Job").value;
     state.p1Inc = el.querySelector("#p1Inc").value.trim();
+    state.p1Age = el.querySelector("#p1Age").value.trim();
     state.p1Debt = readDebt1();
     state.p1K = el.querySelector("#p1K").value.trim();
     state.p1N = el.querySelector("#p1N").value.trim();
     el.querySelector("#btnS5").disabled = true;
-    addUser(`${state.p1Role} ${state.p1Job} ${state.p1Inc || "0"}만, ${state.p1Debt}`);
+    addUser(`${state.p1Role} ${state.p1Job} ${state.p1Inc || "0"}만${state.p1Age ? ` (만 ${state.p1Age}세)` : ""}, ${state.p1Debt}`);
     step6();
   };
 }
@@ -1104,7 +1110,10 @@ function step6Detail() {
         <div><div class="f-label">구분</div><select id="p2Role"><option value="아내" ${defaultRole==="아내"?"selected":""}>아내</option><option value="남편" ${defaultRole==="남편"?"selected":""}>남편</option></select></div>
         <div><div class="f-label">소득 형태</div><select id="p2Job"><option value="직장인">직장인</option><option value="사업자">사업자</option><option value="일용직">일용직</option><option value="프리랜서">프리랜서</option><option value="연금">연금</option><option value="무소득">무소득</option></select></div>
       </div>
-      <div><div class="f-label">연소득 (만원)</div><input id="p2Inc" type="number" inputmode="numeric" placeholder="예: 3500"></div>
+      <div class="f-row">
+        <div><div class="f-label">연소득 (만원)</div><input id="p2Inc" type="number" inputmode="numeric" placeholder="예: 3500"></div>
+        <div><div class="f-label">만 나이</div><input id="p2Age" type="number" inputmode="numeric" placeholder="예: 31"></div>
+      </div>
       <div id="p2DebtBox">
         <div class="f-label">기존 부채</div>
         <div class="chips debt-chips">
@@ -1130,11 +1139,12 @@ function step6Detail() {
     state.p2Role = el.querySelector("#p2Role").value;
     state.p2Job = el.querySelector("#p2Job").value;
     state.p2Inc = el.querySelector("#p2Inc").value.trim();
+    state.p2Age = el.querySelector("#p2Age").value.trim();
     state.p2Debt = readDebt2();
     state.p2K = el.querySelector("#p2K").value.trim();
     state.p2N = el.querySelector("#p2N").value.trim();
     el.querySelector("#btnS6d").disabled = true;
-    addUser(`${state.p2Role} ${state.p2Job} ${state.p2Inc || "0"}만, ${state.p2Debt}`);
+    addUser(`${state.p2Role} ${state.p2Job} ${state.p2Inc || "0"}만${state.p2Age ? ` (만 ${state.p2Age}세)` : ""}, ${state.p2Debt}`);
     step7();
   };
 }
@@ -1150,7 +1160,6 @@ function step7() {
         <button class="chip" type="button" data-v="모범납세자 표창">모범납세자 표창</button>
         <button class="chip" type="button" data-v="장애인등록증">장애인등록증</button>
         <button class="chip" type="button" data-v="중소기업재직" id="chipSme">중소기업재직</button>
-        <button class="chip" type="button" data-v="만 34세 이하">만 34세 이하</button>
       </div>
       <div class="f-row" id="smeBox" style="display:none;">
         <div><div class="f-label">중소기업 기업명</div><input id="inSmeCorp" placeholder="예: (주)OOO"></div>
@@ -1200,9 +1209,9 @@ function buildFormattedText() {
   const line1 = headInfo ? `${state.name} (${headInfo})` : state.name;
   const line2 = `${state.housing.replace(/\s*\(.*?\)/, "")} ${state.purpose.replace(/주택담보대출\s*/, "")}${state.housing.includes("생애최초") ? "(생초)" : ""}`.trim();
 
-  const p1 = [`${state.p1Role} ${state.p1Job} ${state.p1Inc || "0"}`.trim(), state.p1Debt, state.p1K ? `K ${state.p1K}` : "", state.p1N ? `N ${state.p1N}` : ""].filter(Boolean).join(", ");
+  const p1 = [`${state.p1Role} ${state.p1Job} ${state.p1Inc || "0"}${state.p1Age ? ` (만 ${state.p1Age}세)` : ""}`.trim(), state.p1Debt, state.p1K ? `K ${state.p1K}` : "", state.p1N ? `N ${state.p1N}` : ""].filter(Boolean).join(", ");
   const p2 = state.hasSpouse
-    ? [`${state.p2Role} ${state.p2Job} ${state.p2Inc || "0"}`.trim(), state.p2Debt, state.p2K ? `K ${state.p2K}` : "", state.p2N ? `N ${state.p2N}` : ""].filter(Boolean).join(", ")
+    ? [`${state.p2Role} ${state.p2Job} ${state.p2Inc || "0"}${state.p2Age ? ` (만 ${state.p2Age}세)` : ""}`.trim(), state.p2Debt, state.p2K ? `K ${state.p2K}` : "", state.p2N ? `N ${state.p2N}` : ""].filter(Boolean).join(", ")
     : "";
 
   const noteLines = [...state.notes.map(n => `* ${n}`), ...(state.extraNote ? [`* ${state.extraNote}`] : [])];
