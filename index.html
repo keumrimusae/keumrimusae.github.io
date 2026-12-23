@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>금리무새 황팀장 · 맞춤 대출금리 상담 요청서</title>
-<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 <style>
   :root {
     --blue-1: #1692FF;
@@ -794,6 +794,11 @@ function step3() {
     const raw = el.querySelector("#inAddrSearch").value.trim();
     if (!raw) { toast("주소를 입력해 주세요"); return; }
     postcodeWrap.style.display = "none";
+    if (/([가-힣]+(?:대로|로|길))\s*\d*/.test(raw)) {
+      resultBox.style.display = "none";
+      openPostcode(raw);
+      return;
+    }
     resultBox.style.display = "flex";
     statusEl.textContent = "주소를 찾는 중...";
     compListEl.innerHTML = ""; typeLabel.style.display = "none"; typeListEl.innerHTML = ""; pricePill.style.display = "none";
