@@ -772,15 +772,31 @@ function step3() {
           return;
         }
         await loadComplexes({ code: bcode, name: dongName });
-        const bname = (data.buildingName || "").replace(/아파트|단지/g, "").trim();
-        if (bname && allComplexes.length) {
-          const cleanB = bname.replace(/[^가-힣a-zA-Z0-9]/g, "");
-          const hit = allComplexes.find(c => {
-            const cc = c.name.replace(/[^가-힣a-zA-Z0-9]/g, "");
-            return cc.includes(cleanB) || cleanB.includes(cc.slice(0, Math.min(cc.length, 4)));
-          });
-          if (hit) {
-            await selectComplex(hit);
+        const rawB = (data.buildingName || "").trim();
+        if (rawB && allComplexes.length) {
+          const norm = s => s.replace(/아파트/g, "").replace(/[^가-힣a-zA-Z0-9]/g, "").toLowerCase();
+          const nb = norm(rawB);
+          const numsB = rawB.match(/\d+/g) || [];
+          let best = null, bestScore = 0;
+          for (const c of allComplexes) {
+            const nc = norm(c.name);
+            if (!nc) continue;
+            const numsC = c.name.match(/\d+/g) || [];
+            if (numsB.length && numsC.length && !numsB.some(n => numsC.includes(n))) continue;
+            let score = 0;
+            if (nc === nb) score = 1000;
+            else if (nc.includes(nb) || nb.includes(nc)) score = Math.min(nc.length, nb.length) + 200;
+            else {
+              const tokens = rawB.replace(/아파트|단지/g, " ").split(/\s+/).map(norm).filter(t => t.length >= 2);
+              const hits = tokens.filter(t => nc.includes(t));
+              if (hits.length) score = hits.reduce((a, t) => a + t.length, 0) + hits.length * 10;
+            }
+            if (numsB.length && numsC.length && numsB.some(n => numsC.includes(n))) score += 50;
+            if (score > bestScore) { bestScore = score; best = c; }
+          }
+          if (best && bestScore >= 60) {
+            await selectComplex(best);
+            statusEl.textContent = `자동 선택: ${best.name} (다른 단지라면 아래에서 다시 선택해 주세요)`;
           }
         }
       },
